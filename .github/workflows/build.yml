@@ -26,11 +26,10 @@ jobs:
       uses: shogo82148/actions-setup-perl@5ea674d4659deeadfc66a192e90a239404c012f2 # v1.44.6
       with:
         perl-version: ${{ matrix.perl }}
-        install-modules-with: cpanm
-        install-modules: "Module::Build::Tiny"
     # DBI 1.652+ requires perl 5.12, so use the last release that supports 5.10.
     - if: matrix.perl == '5.10'
       run: cpanm --notest DBI@1.651
+    - run: cpanm --notest Module::Build::Tiny
     - run: cpanm --installdeps --notest .
     - run: perl Build.PL
     - run: ./Build build
