@@ -2,6 +2,11 @@ Revision history for Perl module SQL::Maker
 
 {{$NEXT}}
 
+    Fix the add_order_by example in the POD: it takes a column and a
+    direction, not a hashref #53
+    https://github.com/tokuhirom/SQL-Maker/pull/53
+    (hogashi)
+
     Double the quote character when it appears inside a table or column name,
     so names like `fo``o` are quoted correctly
 
