@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        perl: ["5.10", "5.28", "latest"]
+        perl: ["5.44", "5.42", "5.24"]
 
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -26,9 +26,6 @@ jobs:
       uses: shogo82148/actions-setup-perl@5ea674d4659deeadfc66a192e90a239404c012f2 # v1.44.6
       with:
         perl-version: ${{ matrix.perl }}
-    # DBI 1.652+ requires perl 5.12, so use the last release that supports 5.10.
-    - if: matrix.perl == '5.10'
-      run: cpanm --notest DBI@1.651
     - run: cpanm --notest Module::Build::Tiny
     - run: cpanm --installdeps --notest .
     - run: perl Build.PL

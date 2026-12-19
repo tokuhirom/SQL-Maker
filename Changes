@@ -2,12 +2,16 @@ Revision history for Perl module SQL::Maker
 
 {{$NEXT}}
 
+    Require perl 5.24 or later (the Perl toolchain minimum under the Lyon Amendment)
+
     SQL::Maker::Condition IN clause accepts an instance of SQL::Maker::Select
     for a subquery #52
     https://github.com/tokuhirom/SQL-Maker/pull/52
     (sakamossan)
 
     CI: pin GitHub Actions by commit SHA and keep them updated with Dependabot
+
+    CI: test on the maintained perl releases (5.44 and 5.42) and the toolchain minimum (5.24)
 
 1.22 2022-11-01T03:02:16Z
 
