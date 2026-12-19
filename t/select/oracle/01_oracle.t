@@ -3,33 +3,40 @@ use warnings;
 use Test::More;
 use SQL::Maker::Select::Oracle;
 
-my $sel = SQL::Maker::Select::Oracle->new( new_line => q{ } )
-                                      ->add_select('foo')
-                                      ->add_from('user')
-                                      ->limit(10)
-                                      ->offset(20);
+sub sel {
+    SQL::Maker::Select::Oracle->new( new_line => q{ } )
+        ->add_select('foo')
+        ->add_from('user');
+}
 
-is $sel->as_sql, 'SELECT * FROM ( SELECT foo, ROW_NUMBER() OVER (ORDER BY 1) R FROM user ) WHERE  R BETWEEN 20 + 1 AND 10 + 20';
+is sel()->limit(10)->offset(20)->as_sql,
+    'SELECT foo FROM user OFFSET 20 ROWS FETCH NEXT 10 ROWS ONLY',
+    'limit + offset';
+
+is sel()->limit(10)->as_sql,
+    'SELECT foo FROM user OFFSET 0 ROWS FETCH NEXT 10 ROWS ONLY',
+    'limit only';
+
+is sel()->add_order_by(foo => 'DESC')->limit(10)->offset(20)->as_sql,
+    'SELECT foo FROM user ORDER BY foo DESC OFFSET 20 ROWS FETCH NEXT 10 ROWS ONLY',
+    'after ORDER BY';
+
+is sel()->offset(20)->as_sql, 'SELECT foo FROM user', 'offset without limit is ignored, as in SQL::Maker::Select';
 
 {
-    my $sel = SQL::Maker::Select::Oracle->new( new_line => q{ } )
-        ->add_select('foo')->add_from('user')->limit(10);
-    is $sel->as_sql, 'SELECT * FROM ( SELECT foo FROM user ) WHERE  rownum <= 10', 'limit only';
+    my $sel = sel()->limit(10);
+    is $sel->as_sql, $sel->as_sql, 'as_sql can be called twice';
 }
 
 {
-    my $sel = SQL::Maker::Select::Oracle->new( new_line => q{ } )
-        ->add_select('foo')->add_from('user')->limit('10 OR 1=1');
-    eval { $sel->as_sql };
+    eval { sel()->limit('10 OR 1=1')->as_sql };
     like $@, qr/Non-numerics in limit clause/, 'limit must be a number';
 }
 
 {
     local $SIG{__WARN__} = sub {};
-    my $sel = SQL::Maker::Select::Oracle->new( new_line => q{ } )
-        ->add_select('foo')->add_from('user')->limit(10)->offset('5 OR 1=1');
-    like $sel->as_sql, qr/R BETWEEN 5 \+ 1 AND 10 \+ 5\z/, 'offset is converted to an integer';
+    like sel()->limit(10)->offset('5 OR 1=1')->as_sql, qr/OFFSET 5 ROWS FETCH NEXT 10 ROWS ONLY\z/,
+        'offset is converted to an integer';
 }
 
 done_testing;
-
