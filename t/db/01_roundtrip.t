@@ -42,9 +42,9 @@ my %type = $driver eq 'Oracle'
     ? (int => 'NUMBER(10)', str => 'VARCHAR2(64)')
     : (int => 'INTEGER',    str => 'VARCHAR(64)');
 
-sub qi { join '.', map { "$q$_$q" } split /\./, $_[0] }
+sub qi { join '.', map { (my $n = $_) =~ s/\Q$q\E/$q$q/g; "$q$n$q" } split /\./, $_[0] }
 
-for my $table (qw(sm_posts sm_users)) {
+for my $table (qw(sm_posts sm_users sm_odd)) {
     eval { $dbh->do('DROP TABLE ' . qi($table)) };
 }
 $dbh->do(sprintf 'CREATE TABLE %s (%s %s PRIMARY KEY, %s %s NOT NULL, %s %s)',
@@ -52,10 +52,14 @@ $dbh->do(sprintf 'CREATE TABLE %s (%s %s PRIMARY KEY, %s %s NOT NULL, %s %s)',
 # "order" is a reserved word, so this also checks that identifiers are quoted.
 $dbh->do(sprintf 'CREATE TABLE %s (%s %s PRIMARY KEY, %s %s NOT NULL, %s %s NOT NULL, %s %s NOT NULL)',
     qi('sm_posts'), qi('id'), $type{int}, qi('user_id'), $type{int}, qi('title'), $type{str}, qi('order'), $type{int});
+# A column whose name contains the quote character.
+my $odd_col = "na${q}me";
+$dbh->do(sprintf 'CREATE TABLE %s (%s %s PRIMARY KEY, %s %s)',
+    qi('sm_odd'), qi('id'), $type{int}, qi($odd_col), $type{str});
 
 END {
     if ($dbh) {
-        for my $table (qw(sm_posts sm_users)) {
+        for my $table (qw(sm_posts sm_users sm_odd)) {
             eval { $dbh->do('DROP TABLE ' . qi($table)) };
         }
         $dbh->disconnect;
@@ -172,6 +176,21 @@ is_deeply ids(undef, { order_by => { id => 'DESC' }, limit => 2, offset => 1 }),
 {
     my ($sql, @bind) = $maker->select('sm_posts', ['id'], { 'order' => 1 }, { order_by => [ { 'order' => 'ASC' }, { id => 'ASC' } ] });
     is_deeply [ map { $_->{id} } @{ rows($sql, @bind) } ], [2, 3], 'reserved word as column name';
+}
+
+{
+    run_sql($maker->insert(sm_odd => { id => 1, $odd_col => 'x' }));
+    run_sql($maker->insert(sm_odd => { id => 2, $odd_col => 'y' }));
+    run_sql($maker->update(sm_odd => { $odd_col => 'z' }, { id => 2 }));
+    my ($sql, @bind) = $maker->select('sm_odd', ['id', $odd_col], { $odd_col => 'z' });
+    my $rows = rows($sql, @bind);
+    is scalar(@$rows), 1, 'quote character in a column name';
+    is $rows->[0]{id}, 2;
+    ($sql, @bind) = $maker->select('sm_odd', ['id'], { "id$q = 1 OR 1=1 --" => 1 });
+    # The whole key is one (unknown) column name: the database either raises
+    # an error or, like SQLite, returns no rows.
+    my $got = eval { rows($sql, @bind) };
+    ok !$got || !@$got, 'whole key is treated as one column name';
 }
 
 # --- UPDATE / DELETE -----------------------------------------------------

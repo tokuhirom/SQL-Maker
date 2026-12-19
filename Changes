@@ -2,6 +2,21 @@ Revision history for Perl module SQL::Maker
 
 {{$NEXT}}
 
+    Double the quote character when it appears inside a table or column name,
+    so names like `fo``o` are quoted correctly
+
+    SQL::Maker::Select::Oracle: check limit and offset in the same way as
+    SQL::Maker::Select (non-numeric limit dies, offset is an integer)
+
+    A hashref condition with more than one key (e.g. { '>' => 1, '<' => 5 })
+    now croaks. Before, only one of the keys was used, depending on hash order.
+    Use [ -and => { '>' => 1 }, { '<' => 5 } ] instead.
+
+    add_order_by / add_group_by / order_by hashref: croak on a sort direction
+    other than ASC / DESC (optionally followed by NULLS FIRST / NULLS LAST)
+
+    Document how arguments are written to SQL ("PASSING USER INPUT")
+
     Add t/db/ tests that run the generated SQL against a real database
     (SQLite by default; MySQL, PostgreSQL and Oracle on CI)
 

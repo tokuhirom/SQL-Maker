@@ -11,6 +11,7 @@ use Class::Accessor::Lite (
     ro => [qw/quote_char name_sep new_line strict/],
 );
 use Scalar::Util ();
+use Carp ();
 
 sub offset {
     if (@_==1) {
@@ -230,8 +231,19 @@ sub as_sql_limit {
            ($self->{offset} ? " OFFSET " . int($self->{offset}) : "");
 }
 
+# Sort direction that can follow a column name in ORDER BY / GROUP BY.
+my $DIRECTION_RE = qr/\A(?:(?:ASC|DESC)(?:\s+NULLS\s+(?:FIRST|LAST))?|NULLS\s+(?:FIRST|LAST))\z/i;
+
+sub _check_direction {
+    my ($method, $type) = @_;
+    return unless defined $type && length $type;
+    Carp::croak("$method: unsupported sort direction '$type' (use ASC or DESC)")
+        unless $type =~ $DIRECTION_RE;
+}
+
 sub add_order_by {
     my ($self, $col, $type) = @_;
+    _check_direction('add_order_by', $type);
     push @{$self->{order_by}}, [$col, $type];
     return $self;
 }
@@ -256,6 +268,7 @@ sub as_sql_order_by {
 
 sub add_group_by {
     my ($self, $group, $order) = @_;
+    _check_direction('add_group_by', $order);
     push @{$self->{group_by}}, $order ? $self->_quote($group) . " $order" : $self->_quote($group);
     return $self;
 }

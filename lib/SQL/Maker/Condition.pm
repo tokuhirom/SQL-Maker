@@ -3,6 +3,7 @@ use strict;
 use warnings;
 use utf8;
 use Scalar::Util ();
+use Carp ();
 use SQL::Maker::Util;
 use overload
     '&' => sub { $_[0]->compose_and($_[1]) },
@@ -62,6 +63,10 @@ sub _make_term {
         }
     }
     elsif ( ref($val) eq 'HASH' ) {
+        # Only one operator can be given; with more keys, which one is used
+        # would depend on Perl's hash order.
+        Carp::croak("make_term: a hashref condition must have exactly one key (column: $col)")
+            if keys(%$val) != 1;
         my ( $op, $v ) = ( %{$val} );
         $op = uc($op);
         if ( ( $op eq 'IN' || $op eq 'NOT IN' ) && ref($v) eq 'ARRAY' ) {
