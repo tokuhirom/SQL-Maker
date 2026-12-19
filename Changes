@@ -2,6 +2,11 @@ Revision history for Perl module SQL::Maker
 
 {{$NEXT}}
 
+    SQL::Maker::Select::Oracle: write limit/offset as
+    OFFSET n ROWS FETCH NEXT m ROWS ONLY (Oracle 12c or later). Before, rows
+    were numbered with ROW_NUMBER() OVER (ORDER BY 1), so with an offset the
+    page did not always follow ORDER BY.
+
     Fix the add_order_by example in the POD: it takes a column and a
     direction, not a hashref #53
     https://github.com/tokuhirom/SQL-Maker/pull/53

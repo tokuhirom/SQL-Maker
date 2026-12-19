@@ -152,6 +152,8 @@ is_deeply ids({ id => \[ '= ?', 2 ] }), [2], 'raw ref with bind';
 is_deeply ids(undef, { limit => 2 }), [1, 2], 'limit';
 is_deeply ids(undef, { limit => 2, offset => 1 }), [2, 3], 'limit + offset';
 is_deeply ids(undef, { order_by => { id => 'DESC' }, limit => 2, offset => 1 }), [3, 2], 'order_by + limit + offset';
+is_deeply ids(undef, { order_by => { name => 'DESC' }, limit => 3, offset => 1 }), [3, 2, 1], 'order_by another column + limit + offset';
+is_deeply ids({ id => { '>' => 1 } }, { limit => 1, offset => 2 }), [4], 'where + limit + offset';
 
 # --- JOIN / GROUP BY / HAVING --------------------------------------------
 
