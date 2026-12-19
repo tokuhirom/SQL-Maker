@@ -53,9 +53,12 @@ $dbh->do(sprintf 'CREATE TABLE %s (%s %s PRIMARY KEY, %s %s NOT NULL, %s %s)',
 $dbh->do(sprintf 'CREATE TABLE %s (%s %s PRIMARY KEY, %s %s NOT NULL, %s %s NOT NULL, %s %s NOT NULL)',
     qi('sm_posts'), qi('id'), $type{int}, qi('user_id'), $type{int}, qi('title'), $type{str}, qi('order'), $type{int});
 # A column whose name contains the quote character.
+# Oracle does not allow a double quotation mark in an identifier at all.
 my $odd_col = "na${q}me";
+my $has_odd = $driver ne 'Oracle';
 $dbh->do(sprintf 'CREATE TABLE %s (%s %s PRIMARY KEY, %s %s)',
-    qi('sm_odd'), qi('id'), $type{int}, qi($odd_col), $type{str});
+    qi('sm_odd'), qi('id'), $type{int}, qi($odd_col), $type{str})
+    if $has_odd;
 
 END {
     if ($dbh) {
@@ -178,7 +181,8 @@ is_deeply ids(undef, { order_by => { id => 'DESC' }, limit => 2, offset => 1 }),
     is_deeply [ map { $_->{id} } @{ rows($sql, @bind) } ], [2, 3], 'reserved word as column name';
 }
 
-{
+SKIP: {
+    skip 'quote character is not allowed in identifiers', 2 unless $has_odd;
     run_sql($maker->insert(sm_odd => { id => 1, $odd_col => 'x' }));
     run_sql($maker->insert(sm_odd => { id => 2, $odd_col => 'y' }));
     run_sql($maker->update(sm_odd => { $odd_col => 'z' }, { id => 2 }));
@@ -186,7 +190,10 @@ is_deeply ids(undef, { order_by => { id => 'DESC' }, limit => 2, offset => 1 }),
     my $rows = rows($sql, @bind);
     is scalar(@$rows), 1, 'quote character in a column name';
     is $rows->[0]{id}, 2;
-    ($sql, @bind) = $maker->select('sm_odd', ['id'], { "id$q = 1 OR 1=1 --" => 1 });
+}
+
+{
+    my ($sql, @bind) = $maker->select('sm_users', ['id'], { "id$q = 1 OR 1=1 --" => 1 });
     # The whole key is one (unknown) column name: the database either raises
     # an error or, like SQLite, returns no rows.
     my $got = eval { rows($sql, @bind) };
