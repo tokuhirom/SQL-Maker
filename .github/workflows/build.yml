@@ -28,6 +28,9 @@ jobs:
         perl-version: ${{ matrix.perl }}
         install-modules-with: cpanm
         install-modules: "Module::Build::Tiny"
+    # DBI 1.652+ requires perl 5.12, so use the last release that supports 5.10.
+    - if: matrix.perl == '5.10'
+      run: cpanm --notest DBI@1.651
     - run: cpanm --installdeps --notest .
     - run: perl Build.PL
     - run: ./Build build
