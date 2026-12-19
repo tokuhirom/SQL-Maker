@@ -9,6 +9,8 @@ Revision history for Perl module SQL::Maker
 
     CI: pin GitHub Actions by commit SHA and keep them updated with Dependabot
 
+    CI: test on the maintained perl releases (5.44 and 5.42) only
+
 1.22 2022-11-01T03:02:16Z
 
     Cloned object make different SQL from the original. #51
