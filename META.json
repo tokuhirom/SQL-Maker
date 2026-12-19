@@ -59,6 +59,7 @@
             "Tie::IxHash" : "0"
          },
          "suggests" : {
+            "DBD::SQLite" : "0",
             "DateTime" : "0"
          }
       }

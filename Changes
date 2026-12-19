@@ -2,6 +2,9 @@ Revision history for Perl module SQL::Maker
 
 {{$NEXT}}
 
+    Add t/db/ tests that run the generated SQL against a real database
+    (SQLite by default; MySQL, PostgreSQL and Oracle on CI)
+
     Require perl 5.24 or later (the Perl toolchain minimum under the Lyon Amendment)
 
     SQL::Maker::Condition IN clause accepts an instance of SQL::Maker::Select

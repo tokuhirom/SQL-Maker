@@ -1,0 +1,124 @@
+name: database tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Run t/db/ against real database servers.
+jobs:
+  mysql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      SQL_MAKER_TEST_DSN: dbi:mysql:database=test;host=127.0.0.1;port=3306
+      SQL_MAKER_TEST_USER: root
+      SQL_MAKER_TEST_PASSWORD: root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shogo82148/actions-setup-perl@5ea674d4659deeadfc66a192e90a239404c012f2 # v1.44.6
+        with:
+          perl-version: latest
+      - run: sudo apt-get update && sudo apt-get install -y libmysqlclient-dev
+      - run: cpanm -nq Module::Build::Tiny DBD::mysql
+      - run: cpanm -nq --installdeps .
+      - run: prove -lv t/db
+
+  postgresql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      SQL_MAKER_TEST_DSN: dbi:Pg:dbname=test;host=127.0.0.1;port=5432
+      SQL_MAKER_TEST_USER: postgres
+      SQL_MAKER_TEST_PASSWORD: postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shogo82148/actions-setup-perl@5ea674d4659deeadfc66a192e90a239404c012f2 # v1.44.6
+        with:
+          perl-version: latest
+      - run: sudo apt-get update && sudo apt-get install -y libpq-dev
+      - run: cpanm -nq Module::Build::Tiny DBD::Pg
+      - run: cpanm -nq --installdeps .
+      - run: prove -lv t/db
+
+  oracle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      oracle:
+        image: gvenzl/oracle-free:23-slim
+        env:
+          ORACLE_PASSWORD: oracle
+          APP_USER: test
+          APP_USER_PASSWORD: test
+        ports:
+          - 1521:1521
+        options: >-
+          --health-cmd healthcheck.sh
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 60
+    env:
+      SQL_MAKER_TEST_DSN: dbi:Oracle://127.0.0.1:1521/FREEPDB1
+      SQL_MAKER_TEST_USER: test
+      SQL_MAKER_TEST_PASSWORD: test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shogo82148/actions-setup-perl@5ea674d4659deeadfc66a192e90a239404c012f2 # v1.44.6
+        with:
+          perl-version: latest
+      - name: Install Oracle Instant Client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libaio1t64 || sudo apt-get install -y libaio1
+          lib=/usr/lib/x86_64-linux-gnu
+          if [ ! -e $lib/libaio.so.1 ] && [ -e $lib/libaio.so.1t64 ]; then
+            sudo ln -s $lib/libaio.so.1t64 $lib/libaio.so.1
+          fi
+          mkdir -p "$RUNNER_TEMP/oracle"
+          cd "$RUNNER_TEMP/oracle"
+          for pkg in basic sdk; do
+            curl -fsSLO "https://download.oracle.com/otn_software/linux/instantclient/instantclient-$pkg-linuxx64.zip"
+            unzip -qo "instantclient-$pkg-linuxx64.zip"
+          done
+          dir=$(echo "$RUNNER_TEMP"/oracle/instantclient_*)
+          echo "ORACLE_HOME=$dir" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$dir" >> "$GITHUB_ENV"
+      - run: cpanm -nq Module::Build::Tiny DBD::Oracle
+      - run: cpanm -nq --installdeps .
+      - run: prove -lv t/db
