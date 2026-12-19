@@ -14,6 +14,13 @@ sub as_sql {
     my $limit  = $stmt->{limit};
     my $offset = $stmt->{offset};
 
+    # Same checks as SQL::Maker::Select#as_sql_limit.
+    if (defined $limit) {
+        die "Non-numerics in limit clause ($limit)" if $limit =~ /\D/;
+        $limit = int $limit;
+    }
+    $offset = int $offset if defined $offset;
+
     if (defined $limit && defined $offset) {
         $stmt->add_select( \"ROW_NUMBER() OVER (ORDER BY 1) R" );
     }

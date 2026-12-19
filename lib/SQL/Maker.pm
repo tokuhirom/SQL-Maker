@@ -419,6 +419,11 @@ Whether or not the use of unblessed references are prohibited for defining the S
 In strict mode, all the expressions must be declared by using blessed references that export C<as_sql> and C<bind> methods like L<SQL::QueryMaker>.
 See L</STRICT MODE> for detail.
 
+Turning this on is recommended when values in C<$where>, C<%values> or C<%set> may come from
+user input, such as decoded JSON.
+
+Default: false
+
 Default: undef
 
 =back
@@ -669,6 +674,40 @@ SQL::Maker features a plugin system. Write the code as follows:
     package My::SQL::Maker;
     use parent qw/SQL::Maker/;
     __PACKAGE__->load_plugin('InsertMulti');
+
+=head1 PASSING USER INPUT
+
+Values are always passed as bind parameters, but some arguments become part of the SQL text:
+
+=over
+
+=item *
+
+Table and column names (including the keys of C<$where>, C<%values> and C<%set>) are quoted with
+C<quote_char>. A C<quote_char> inside a name is doubled, so a name can't end the quoted identifier.
+Even so, it is best to use only names that you know, rather than names taken from user input.
+
+=item *
+
+Scalar references (C<\'NOW()'>), C<\['...', @bind]>, C<add_where_raw>, and C<order_by> given as a plain
+string are written to the SQL as they are. Don't build them from user input.
+
+=item *
+
+The sort direction in C<< order_by => { column => $direction } >>, C<add_order_by> and C<add_group_by> must be
+C<ASC> or C<DESC>, optionally followed by C<NULLS FIRST> or C<NULLS LAST>. Anything else croaks.
+
+=item *
+
+A hashref condition such as C<< { foo => { '>' => 3 } } >> must have exactly one key. To combine
+operators on one column, use C<< { foo => [ -and => { '>' => 1 }, { '<' => 5 } ] } >>.
+
+=item *
+
+With C<strict> off, a hashref value is read as an operator and its operand. If a value may be a reference
+that came from user input (for example, decoded JSON), turn on L</STRICT MODE>.
+
+=back
 
 =head1 STRICT MODE
 
