@@ -2,21 +2,28 @@ name: CI builds
 
 on:
   push:
+    branches: [master]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     strategy:
+      fail-fast: false
       matrix:
         perl: ["5.10", "5.28", "latest"]
 
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
     - name: Set up perl
-      uses: shogo82148/actions-setup-perl@v1
+      uses: shogo82148/actions-setup-perl@5ea674d4659deeadfc66a192e90a239404c012f2 # v1.44.6
       with:
         perl-version: ${{ matrix.perl }}
         install-modules-with: cpanm
@@ -25,4 +32,3 @@ jobs:
     - run: perl Build.PL
     - run: ./Build build
     - run: ./Build test
-
