@@ -2,6 +2,9 @@ Revision history for Perl module SQL::Maker
 
 {{$NEXT}}
 
+    Add DateTime and DBD::SQLite to the develop requirements, so release
+    testing does not stop on them
+
     SQL::Maker::Select::Oracle: write limit/offset as
     OFFSET n ROWS FETCH NEXT m ROWS ONLY (Oracle 12c or later). Before, rows
     were numbered with ROW_NUMBER() OVER (ORDER BY 1), so with an offset the
