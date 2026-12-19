@@ -64,6 +64,11 @@ SQL::Maker is yet another SQL builder class. It is based on [DBIx::Skinny](https
         In strict mode, all the expressions must be declared by using blessed references that export `as_sql` and `bind` methods like [SQL::QueryMaker](https://metacpan.org/pod/SQL%3A%3AQueryMaker).
         See ["STRICT MODE"](#strict-mode) for detail.
 
+        Turning this on is recommended when values in `$where`, `%values` or `%set` may come from
+        user input, such as decoded JSON.
+
+        Default: false
+
         Default: undef
 
 - `my $select = $builder->new_select(%args|\%args);`
@@ -273,6 +278,22 @@ SQL::Maker features a plugin system. Write the code as follows:
     package My::SQL::Maker;
     use parent qw/SQL::Maker/;
     __PACKAGE__->load_plugin('InsertMulti');
+
+# PASSING USER INPUT
+
+Values are always passed as bind parameters, but some arguments become part of the SQL text:
+
+- Table and column names (including the keys of `$where`, `%values` and `%set`) are quoted with
+`quote_char`. A `quote_char` inside a name is doubled, so a name can't end the quoted identifier.
+Even so, it is best to use only names that you know, rather than names taken from user input.
+- Scalar references (`\'NOW()'`), `\['...', @bind]`, `add_where_raw`, and `order_by` given as a plain
+string are written to the SQL as they are. Don't build them from user input.
+- The sort direction in `order_by => { column => $direction }`, `add_order_by` and `add_group_by` must be
+`ASC` or `DESC`, optionally followed by `NULLS FIRST` or `NULLS LAST`. Anything else croaks.
+- A hashref condition such as `{ foo => { '>' => 3 } }` must have exactly one key. To combine
+operators on one column, use `{ foo => [ -and => { '>' => 1 }, { '<' => 5 } ] }`.
+- With `strict` off, a hashref value is read as an operator and its operand. If a value may be a reference
+that came from user input (for example, decoded JSON), turn on ["STRICT MODE"](#strict-mode).
 
 # STRICT MODE
 

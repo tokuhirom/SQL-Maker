@@ -4,13 +4,13 @@
       "Tokuhiro Matsuno <tokuhirom AAJKLFJEF@ GMAIL COM>"
    ],
    "dynamic_config" : 0,
-   "generated_by" : "Minilla/v3.1.19, CPAN::Meta::Converter version 2.150010",
+   "generated_by" : "Minilla/v3.3.2",
    "license" : [
       "perl_5"
    ],
    "meta-spec" : {
       "url" : "http://search.cpan.org/perldoc?CPAN::Meta::Spec",
-      "version" : 2
+      "version" : "2"
    },
    "name" : "SQL-Maker",
    "no_index" : {
@@ -78,10 +78,11 @@
          "web" : "https://github.com/tokuhirom/SQL-Maker"
       }
    },
-   "version" : "1.22",
+   "version" : "1.23",
    "x_authority" : "cpan:TOKUHIROM",
    "x_contributors" : [
       "Atsushi Kobayashi <nekokak@gmail.com>",
+      "Claude <noreply@anthropic.com>",
       "Fuji, Goro <gfuji@cpan.org>",
       "Gelu Lupas <gvl@cpan.org>",
       "Kaz-su <ksugi@fout.jp>",
@@ -90,9 +91,11 @@
       "Masahiro Chiba <nihen@megabbs.com>",
       "Masayuki Matsuki <y.songmu@gmail.com>",
       "Neil Bowers <neil@bowers.com>",
+      "Tokuhiro Matsuno <to-matsuno@sakura.ad.jp>",
       "Tokuhiro Matsuno <tokuhirom@gmail.com>",
       "Toshio Ito <debug.ito@gmail.com>",
       "bayashi <bayashi@cpan.org>",
+      "hogashi <azuma.ginkakuji@gmail.com>",
       "issm <issmxx@gmail.com>",
       "k-takahashi <k-takahashi@mfac.jp>",
       "karupanerura <karupa@cpan.org>",
@@ -105,6 +108,6 @@
       "soh335 <sugarbabe335@gmail.com>",
       "yamaguchi.toru <zigorou@cpan.org>"
    ],
-   "x_serialization_backend" : "JSON::PP version 4.06",
+   "x_serialization_backend" : "JSON::PP version 4.16",
    "x_static_install" : 1
 }
