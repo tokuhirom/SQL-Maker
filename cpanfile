@@ -15,3 +15,10 @@ on test => sub {
     requires 'Tie::IxHash';
     requires 'Clone';
 };
+
+# Test::Requires fails instead of skipping under RELEASE_TESTING (minil
+# release), so authors need the optional test modules installed.
+on develop => sub {
+    requires 'DateTime';
+    requires 'DBD::SQLite';
+};
