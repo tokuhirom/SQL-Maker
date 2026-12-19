@@ -2,6 +2,8 @@ Revision history for Perl module SQL::Maker
 
 {{$NEXT}}
 
+    Require perl 5.12 or later (DBI 1.652+ already requires it)
+
     SQL::Maker::Condition IN clause accepts an instance of SQL::Maker::Select
     for a subquery #52
     https://github.com/tokuhirom/SQL-Maker/pull/52

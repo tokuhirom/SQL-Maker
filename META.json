@@ -48,7 +48,7 @@
             "SQL::QueryMaker" : "0",
             "Scalar::Util" : "0",
             "parent" : "0",
-            "perl" : "5.008001"
+            "perl" : "5.012000"
          }
       },
       "test" : {
