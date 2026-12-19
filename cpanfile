@@ -1,4 +1,4 @@
-requires 'perl', '5.012000';
+requires 'perl', '5.024000';
 
 requires 'Class::Accessor::Lite', '0.05';
 requires 'DBI';

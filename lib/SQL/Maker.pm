@@ -1,7 +1,7 @@
 package SQL::Maker;
 use strict;
 use warnings;
-use 5.012000;
+use 5.024000;
 our $VERSION = '1.22';
 use Class::Accessor::Lite 0.05 (
     ro => [qw/quote_char name_sep new_line strict driver select_class/],
